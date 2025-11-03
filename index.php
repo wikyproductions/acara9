@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Kecamatan</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Lora:wght@700&family=Source+Sans+Pro&display=swap');
 
@@ -74,14 +73,6 @@
             transform: translateY(-2px);
             box-shadow: 0 4px 10px rgba(0,0,0,0.15);
         }
-        #map {
-            width: 90%;
-            max-width: 1000px;
-            height: 450px;
-            margin-top: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-        }
     </style>
 </head>
 <body>
@@ -105,67 +96,47 @@
 
     echo "<a href='input/index.html' class='button'>+ Input Data Baru</a>";
         //output data of each row
-    if ($result->num_rows > 0) {
-        $locations = [];
-        echo "<table>
-        <tr>
-            <th>ID</th>
-            <th>Nama Kecamatan</th>
-            <th>Longitude</th>
-            <th>Latitude</th>
-            <th>Luas (Km²)</th>
-            <th>Jumlah Penduduk</th>
-            
-        </tr>";
 
-        // Menampilkan tiap baris data
-        while ($row = $result->fetch_assoc()) {
-            echo "<tr>
-                <td>" . $row["id"] . "</td>
-                <td>" . $row["kecamatan"] . "</td>
-                <td>" . $row["longitude"] . "</td>
-                <td>" . $row["latitude"] . "</td>
-                <td>" . $row["luas"] . "</td>
-                <td>" . $row["jumlah_penduduk"] . "</td>
-                
-            </tr>";
-            if (isset($row['latitude']) && isset($row['longitude'])) {
-                $locations[] = [
-                    'lat' => $row['latitude'],
-                    'lon' => $row['longitude'],
-                    'kecamatan' => $row['kecamatan']
-                ];
+        if ($result->num_rows > 0) {
+            $locations = [];
+            echo "<table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nama Kecamatan</th>
+                <th>Longitude</th>
+                <th>Latitude</th>
+                <th>Luas (Km²)</th>
+                <th>Jumlah Penduduk</th>
+                <th colspan='2' style='text-align: center;'>Aksi</th>
+            </tr>
+            </thead>
+            <tbody>";
+
+            // Menampilkan tiap baris data
+            while ($row = $result->fetch_assoc()) {
+                echo "<tr>
+                    <td>" . $row["id"] . "</td>
+                    <td>" . $row["kecamatan"] . "</td>
+                    <td>" . $row["longitude"] . "</td>
+                    <td>" . $row["latitude"] . "</td>
+                    <td>" . $row["luas"] . "</td>
+                    <td>" . $row["jumlah_penduduk"] . "</td>
+                    <td><a href='hapus.php?id=" . $row["id"] . "'>Hapus</a></td>
+                    <td><a href='edit.php?id=" . $row["id"] . "'>Edit</a></td>
+                </tr>";
             }
-        }
 
-        echo "</table>";
-    } else {
-        echo "<p>Tidak ada data untuk ditampilkan.</p>";
-        $locations = []; // Initialize empty array if no results
-    }
+            echo "</tbody></table>";
+        } else {
+            echo "<p>Tidak ada data untuk ditampilkan.</p>";
+            $locations = []; // Initialize empty array if no results
+        }
     
     //tutup koneksi
     $conn->close();
     
     ?>
-    
-    <div id="map"></div>
 
-    <script>
-        var map = L.map('map').setView([-7.7956, 110.3695], 10); // Center on Yogyakarta
-
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-	        
-        }).addTo(map);
-
-        var locations = <?php echo json_encode($locations); ?>;
-
-        locations.forEach(function(location) {
-            if (location.lat && location.lon) {
-                L.marker([location.lat, location.lon]).addTo(map)
-                    .bindPopup(location.kecamatan);
-            }
-        });
-    </script>
 </body>
 </html>
